@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# Notas personales
+z_notes/
+
+# Entornos virtuales : sugerido si se crea luego 
+venv/
+.env
