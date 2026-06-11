@@ -137,7 +137,7 @@ def media_estado(notas:list,nota_aprobado=5):
     list : con los resultados de minuendos - sustraendos
     '''
     media=sum(notas)/len(notas)
-    if media>nota_aprobado:
+    if media>=nota_aprobado:
         estado='aprobado'
     else:
         estado='suspenso'
@@ -318,17 +318,12 @@ def validacion_mascotas(animals:list,list_excluded=['Mapache','Tigre','Serpiente
     Retorna:
     list
     '''    
-    list_animallower=[]
     list_excludedlower=[]
-    for animal in animals:
-        list_animallower.append(animal.lower())
-    for excluded in list_excluded:
-        list_excludedlower.append(excluded.lower())
-
-    return list(filter(lambda x:x not in list_excludedlower,list_animallower))
+    list_excluded_lower = [e.lower() for e in list_excluded]
+    return list(filter(lambda x: x.lower() not in list_excluded_lower, animals))
 
 # 9 test 
-print('#9 test:',validacion_mascotas(['gato','colibrí','serpiente','cocodrilo','perro']))
+print('#9 test:',validacion_mascotas(['gato','colibrí','serpiente','cocodrilo','Perro']))
 
 
 # ==================================================
@@ -338,7 +333,7 @@ print('#9 test:',validacion_mascotas(['gato','colibrí','serpiente','cocodrilo',
 # ==================================================
 
 #10 Funcion lista numero y promedio como manejo errores.
-class ErrorParamatroVacio(Exception):
+class ErrorParametroVacio(Exception):
         '''
         Clase de exception personalizada para errores de lista vacia'''
         def __init__(self,mensaje='La lista no puede estar vacia'):
@@ -359,7 +354,7 @@ def promedio_lista(numeros:list):
         TypeError: si algún elemento no es numérico
     '''
     if not numeros:
-        raise ErrorParamatroVacio('Error, la lista está vacia')
+        raise ErrorParametroVacio('Error, la lista está vacia')
     
     try:
         promediokata=sum(float(n) for n in numeros)/len(numeros)
@@ -368,8 +363,8 @@ def promedio_lista(numeros:list):
     except (ValueError,TypeError):
         raise Exception('Error,elementos en lista inválidos,ingresa una lista de números y vuelve a intentarlo.')
             #nota, si deseo incluir respuesta la método sin error y solo mensaje informativo,  uso este codigo:
-            # reemplazo lineas de:
-            #raise -> por: print(texto)
+            # reemplazo lineas de 
+            #raise  por print + texto
             #ej: print('Error,elementos en lista inválidos,ingresa una lista de números y vuelve a intentarlo.')
 
     
@@ -576,22 +571,14 @@ print('#16 test:',valida_longitud(cadena_texto,2))
 #17 Funcion usando reduce para devolver único numero a partir de lista de dígitos. 
 
 def numero_completo(list_digitos:list):
-    '''
-    Función que toma listado de digitos y agrupa todos en un número único
-    Parámetros:
-    list_digitos(list): listado de digitos
-    Return:
-    int: número creado a partir de union de dígitos'''
-    
-    return int(reduce(lambda x,y:str(x)+str(y),list_digitos))
-
-#opción 2, si se restringe a valores del 0 al 9 en el listado
-def numero_completoii(list_digitos: list) -> int:
+    if not all(0 <= d <= 9 for d in list_digitos):
+        raise ValueError("Solo se permiten dígitos del 0 al 9")
     return reduce(lambda x, y: x * 10 + y, list_digitos)
+
 
 #17 test 
 print('#17 test:',numero_completo([3,5,8,9,1,34]))
-print('#17 test ii:',numero_completoii([3,5,8,9,1,3]))#falla si en la lista hay mas de dígito
+print('#17 test ii:',numero_completo([3,5,8,9,1,3]))#falla si en la lista hay mas de dígito
 
 # ==================================================
 # Kata  - 
@@ -660,7 +647,7 @@ print('#18 alumnos sobresalientesii:',alumnos_sobresalientesii())
 #19 Funciones , filter para filtrar numeros impares en lista.
 
 def impares_lista(lista:list):
-    return list(filter(lambda x:x%2==0,lista))
+    return list(filter(lambda x: x % 2 != 0, lista))
 
 #19 test
 numeros=[4,6,9,10,13,17,1,8]
@@ -821,9 +808,8 @@ def elemento_duplicadoii(lista:list):
     aparece_lista=set()
     for elemento in lista:
         if str(elemento) in aparece_lista:
-            return
-            print('Opc2:Elemento duplicado encontrado:',elemento)
-            elemento
+            print('Elemento duplicado encontrado:', elemento)
+            return elemento
         else :
             aparece_lista.add(str(elemento))
     return None
@@ -864,15 +850,12 @@ def confirmar_anagrama(palabra_a,palabra_b):
     '''
     Función que devuelve true o false al validar que dos palabras son anagramas
     Parámetros:
-    palabra_a(str): palabra 1 
+    palabra_a(str): palabra 1
     palabra_b(str): palabra 2
-    Return: 
+    Return:
     boolean: true or false
     '''
-    
-    if palabra_a.lower()==palabra_b[::-1].lower():
-        return True
-    else: return False
+    return sorted(palabra_a.lower()) == sorted(palabra_b.lower())
 
 #30 test 
 palabra_a='Roma'
@@ -1131,11 +1114,11 @@ emp_validados(nombre_buscar_valido,True)
 
 #33 funcion lambda suma de elementos  dos lista
 
-suma_listas=lambda x,y: sum(x)+sum(y)
+suma_listas = lambda x, y: list(map(lambda a, b: a + b, x, y))
 
-#33 test 
+#33 test
 x=[3,5,6,7,2]
-y=[4,5,66,7]
+y=[4,5,66,7,6]
 print('#33 test:la suma de las 2 listas es',suma_listas(x,y))
 
 # ==================================================
@@ -1166,7 +1149,7 @@ class Arbol:
 
     '''Clase refencia a un arbol'''
 
-    def __init__(self,nombre,ramas=[],tronco=1):
+    def __init__(self,nombre,ramas=None,tronco=1):
         '''
         Constructor de la clase Árbol.
         Inicializa un árbol con un tronco de longitud 1 y una lista vacía de ramas.
@@ -1176,7 +1159,7 @@ class Arbol:
                 ramas (list):cada elemento representa longitud de la rama
         '''
         self.nombre=nombre
-        self.ramas=ramas
+        self.ramas = ramas if ramas is not None else []
         self.tronco=tronco # es la longitud del tronco que siempre es 1 al iniciar.
 
     def __repr__(self):
@@ -1273,7 +1256,7 @@ print(Olivo.info_arbol())
 # 4. Retirar 50 unidades de saldo a "Alicia".
 # ==================================================
 
-#36 Creacion de clase y métodos propios. 
+#36 Creacion de clase y métodos propios.
 
 class UsuarioBanco:
     '''
@@ -1293,35 +1276,41 @@ class UsuarioBanco:
         self.tiene_cuenta=tiene_cuenta
 
     def retirar_dinero(self,importe_retirar):
-        if self.tiene_cuenta==True and self.saldo>=importe_retirar:
-            self.saldo-=importe_retirar
-        
+        if not self.tiene_cuenta:
+            raise Exception("El usuario no tiene cuenta")
+        if self.saldo < importe_retirar:
+            raise Exception("Saldo insuficiente")
+        self.saldo -= importe_retirar
+       
     def transferir_dinero(self,cuenta_destino,importe_transferencia):
         '''
         Método constructor.
         Args:
-            cuenta_destino():nombre de cuenta destino de la transferencia. 
-            importe_transferencia(): importe a transferir 
+            cuenta_destino():nombre de cuenta destino de la transferencia.
+            importe_transferencia(): importe a transferir
         '''
         try:
             #if not hasattr(cuenta_destino,'saldo'): (reemplazado por except)
             #¿Este objeto tiene este atributo o método?
             #    return "Error: La cuenta destino no es un objeto de usuario válido."
-            if self.saldo>=importe_transferencia and cuenta_destino.nombre:
-                self.saldo-=importe_transferencia
-                cuenta_destino.saldo+=importe_transferencia
-                return f'Tranferencia efectuada por:{importe_transferencia}'
-            else: return f'No efectuada: Saldo insufuciente o cuenta_destino inexistente'
+
+            if not cuenta_destino.nombre:
+                raise Exception("El usuario no existe")
+            if self.saldo < importe_transferencia:
+                raise Exception("No efectuada: Saldo insufuciente o cuenta_destino inexistente")
+            self.saldo-=importe_transferencia
+            cuenta_destino.saldo+=importe_transferencia
+            return f'Tranferencia efectuada por:{importe_transferencia}'
         except AttributeError:
             # Si cuenta_destino no tiene .saldo o .nombre, caerá aquí
             return 'Error:La cuenta destino no es válida o no existe'
-        
+       
     def agregar_dinero(self,importe_agregar):
         if self.tiene_cuenta==True:
             self.saldo+=importe_agregar
             return f'Saldo incrementado en {importe_agregar}'
         else: return f'Este usuario:{self.nombre} no tiene cuenta'
-    
+   
     def __repr__(self):
         # Usamos !r en los f-strings para que los strings aparezcan con comillas
         return f"UsuarioBanco(nombre={self.nombre!r}, saldo={self.saldo}, tiene_cuenta={self.tiene_cuenta})"
@@ -1641,12 +1630,12 @@ def area_figura(figura:str,datos:tuple):
 # 40.4 Figura valida rectangulo
 # 40.5 Figura invalida triangulo
 # 40.6 Figura valida triangulo
-print(f'#40 Test 1 figura invalida:{area_figura('triangulito',(2,3,4))}')
-print(f'#40 Test 2 datos invalidos:{area_figura('triangulo',(2,3))}')
-print(f'#40 Test 3 Figura valida circulo:{area_figura('Circulo',(2,))}')
-print(f'#40 Test 4 Figura valida rectangulo:{area_figura('rectanguLo',(2,3))}')
-print(f'#40 Test 5 Figura invalida triangulo:{area_figura('triangulo',(2,3,5))}')
-print(f'#40 Test 6 Figura valida triangulo:{area_figura('triangulo',(2,3,4))}')
+print(f"#40 Test 1 figura invalida:{area_figura('triangulito',(2,3,4))}")
+print(f"#40 Test 2 datos invalidos:{area_figura('triangulo',(2,3))}")
+print(f"#40 Test 3 Figura valida circulo:{area_figura('Circulo',(2,))}")
+print(f"#40 Test 4 Figura valida rectangulo:{area_figura('rectanguLo',(2,3))}")
+print(f"#40 Test 5 Figura invalida triangulo:{area_figura('triangulo',(2,3,5))}")
+print(f"#40 Test 6 Figura valida triangulo:{area_figura('triangulo',(2,3,4))}")
 
 # ==================================================
 # Kata  -
@@ -1674,30 +1663,31 @@ def monto_compra_final():
         if float(precio_original)<=0:
             return f'#41 test Proporciona un precio mayor a cero'
         #Pedimos y validamos cupon descuento.
-        tiene_cupon=input('#41 test: tiene un cupon de descuento? reply  true or false:')
-        if tiene_cupon.lower().strip()=='true':
+        tiene_cupon=input('#41 test: tiene un cupon de descuento? reply true or false:')
+        tiene_cupon = tiene_cupon.strip().lower() == 'true'
+        if tiene_cupon:
             cupon_descuento=input('#41 test: Ingrese el valor del cupon descuento:')
             if not cupon_descuento:
                  print(f'#41 test No has proporcionado un valor de descuento')
                  cupon_descuento_limpio=0
-                
+               
             else:
                 cupon_descuento_limpio=float(cupon_descuento.strip())
-            
+           
             if cupon_descuento_limpio>0:
                 precio_compra_final=(float(precio_original) - cupon_descuento_limpio) if (float(precio_original) - cupon_descuento_limpio) > 0 else 0
-            
+           
             else:
                  precio_compra_final=float(precio_original)
-                    
+                   
         else:
             print(f'#41 test: No hay descuento válido, descuento debe ser >0')
             precio_compra_final=float(precio_original)
 
         return f'Importe_final: {precio_compra_final:.2f}'
-    
+   
     except ValueError:
-        return '#41 test : Error: proporciona un  precio de compra válido'
+        return '#41 test : Error: proporciona un precio de compra válido'
 
 #41 Test 
 
